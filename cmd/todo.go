@@ -1,11 +1,12 @@
 package cmd
 
 import (
-	"encoding/json"
 	"fmt"
+	"log"
 	"os"
+	"strconv"
 
-	"github.com/etcha1/cli-todo-app/models"
+	"github.com/etcha1/cli-todo-app/service"
 )
 
 func Execute() {
@@ -23,25 +24,35 @@ func Execute() {
 		}
 
 		title := os.Args[2]
-		addTask(title)
+		service.AddTask(title)
 	case "list":
-		listTask()
+		service.ListTask()
 	case "done":
 		if len(os.Args) < 3 {
 			fmt.Println("Error: Please provide an id.")
 			return
 		}
 
-		id := os.Args[2]
-		doneTask(id)
+		idArg := os.Args[2]
+		id, err := strconv.Atoi(idArg)
+		if err != nil {
+			log.Fatalf("Conversion failed: %v", err)
+		}
+
+		service.DoneTask(id)
 	case "delete":
 		if len(os.Args) < 3 {
 			fmt.Println("Error: Please provide an id.")
 			return
 		}
 
-		id := os.Args[2]
-		deleteTask(id)
+		idArg := os.Args[2]
+		id, err := strconv.Atoi(idArg)
+		if err != nil {
+			log.Fatalf("Conversion failed: %v", err)
+		}
+
+		service.DeleteTask(id)
 	case "edit":
 		if len(os.Args) < 3 {
 			fmt.Println("Error: Please provide an id.")
@@ -52,55 +63,14 @@ func Execute() {
 			return
 		}
 
-		id := os.Args[2]
+		idArg := os.Args[2]
+		id, err := strconv.Atoi(idArg)
+		if err != nil {
+			log.Fatalf("Conversion failed: %v", err)
+		}
 		title := os.Args[3]
-		updateTask(id, title)
+		service.UpdateTask(id, title)
 	case "clear":
-		clearTask()
+		service.ClearTask()
 	}
-}
-
-func addTask(title string) {
-	data := models.Task{
-		ID:        1,
-		Title:     title,
-		Completed: false,
-	}
-
-	file, err := os.Create("tasks.json")
-	if err != nil {
-		fmt.Println(err)
-		panic(err)
-	}
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	encoder.SetIndent("", "  ") // Optional: Pretty-print the JSON output
-
-	if err := encoder.Encode(data); err != nil {
-		fmt.Println(err)
-		panic(err)
-	}
-
-	fmt.Println("Added task #1 with title:", title)
-}
-
-func listTask() {
-	fmt.Println("[ ] 1 Learn Go")
-}
-
-func doneTask(id string) {
-	fmt.Printf("Task #%s completed.\n", id)
-}
-
-func deleteTask(id string) {
-	fmt.Println("Deleted task #1")
-}
-
-func updateTask(id string, title string) {
-	fmt.Println("Updated task #1 with title:", title)
-}
-
-func clearTask() {
-	fmt.Println("Cleared all tasks")
 }
