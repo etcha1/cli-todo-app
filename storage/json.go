@@ -9,7 +9,11 @@ import (
 	"github.com/etcha1/cli-todo-app/models"
 )
 
-const Filename string = "tasks.json"
+var Filename string = "tasks.json"
+
+func SetFilename(name string) {
+	Filename = name
+}
 
 func AddTask(task models.Task) {
 	tasks := GetTasks()
